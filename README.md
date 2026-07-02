@@ -1,141 +1,138 @@
-# PRD Writer Skill
+# Vibe Coding PRD Writer
 
-`prd-writer` 是一个面向 Codex / 编码 Agent 的需求整理 Skill。它会把模糊想法、原始 PRD、竞品分析、访谈记录或零散笔记，整理成一份精简、可执行、可验收的 Markdown PRD。
+`vibe-coding-prd` 是一个面向 Claude Code、Codex 等编码 Agent 的 PRD 转写 skill。它可以把原始需求、飞书/ Lark 文档链接、已有 PRD、竞品分析、产品分析或零散想法，整理成一份更适合编码 Agent 直接实现的精简 Markdown PRD。
 
-它的重点不是写给管理层看的商业汇报，而是写给编码 Agent 看的开发说明：要做什么、怎么工作、先做哪些功能、推荐什么技术栈、如何验收。
+它的重点不是写商业叙事，而是提取开发真正需要的信息：用户、场景、痛点、产品形态、功能范围、优先级、技术栈建议、界面结构、详细交互、AI Agent 工作流、数据/权限和可测试的验收标准。
 
-## 适合什么场景
+## 这个 Skill 是干嘛的？
 
-- 你有一个产品想法，但还没整理成可开发需求。
-- 你有一份很长的 PRD，希望压缩成 Codex 能执行的版本。
-- 你做了竞品分析，希望转成候选功能和 MVP 范围。
-- 你有访谈记录、会议纪要或零散笔记，希望沉淀成开发任务。
-- 你准备让 Codex、Claude Code、Cursor Agent 或其他编码 Agent 开始实现一个产品原型。
+这个 skill 用来解决一个常见问题：很多 PRD 或需求材料对人类沟通有用，但对编码 Agent 来说太散、太长、太偏业务背景，导致实现时容易跑偏。
 
-## 它会输出什么
+`vibe-coding-prd` 会把这些材料转成“编码 Agent 友好”的 PRD：
 
-Skill 最终会产出一份 Markdown PRD，默认结构如下：
+- 去掉不影响实现的市场背景、口号和重复说明。
+- 保留实现需要的范围、页面、流程、数据、规则、异常和验收标准。
+- 对模糊需求先追问，不直接猜。
+- 对功能做 MVP/优先级拆分。
+- 对 AI 产品补充 Agent 工作流、提示词结构和 Tool 体系。
+- 最终输出一份完整 Markdown PRD，可直接交给 Claude Code、Codex 或其他开发 Agent。
 
-```markdown
-# [产品/功能名称] Vibe Coding PRD
+## 适用范围
 
-## 0. 给 Codex 的开发目标
-## 1. 需求定义
-## 2. 功能清单与优先级
-## 3. 技术栈建议
-## 4. 原型图设计（框架版）
-## 5. 明细功能模块
-## 6. 验收标准
-## 7. 不做范围
-## 8. 待确认问题
+适合使用：
+
+- 你有一份原始 PRD，想转成适合 vibe coding 的实现 PRD。
+- 你有飞书/ Lark 文档链接，希望提取其中的产品需求。
+- 你有竞品分析或产品分析，希望整理成可开发的功能方案。
+- 你只有一个模糊想法，需要先被追问再形成 PRD。
+- 你要做 AI Agent、自动化工作流、内部工具、Web 应用、后台系统、插件或脚本。
+- 你希望把需求交给 Claude Code / Codex / Cursor Agent 等工具开发。
+
+不适合使用：
+
+- 只想写市场宣传文案、融资 BP 或品牌故事。
+- 已经有非常明确的工程 issue，只需要改几行代码。
+- 不希望经过需求确认，只想让 Agent 自由发挥。
+- 需要完整高保真 UI 设计稿，而不是编码前 PRD。
+
+## 使用方法
+
+在支持 Codex skill 的环境中，直接点名或引用这个 skill：
+
+```text
+[$vibe-coding-prd] 帮我把这个 PRD 转成适合 Codex 开发的 Vibe Coding PRD：<文档链接或正文>
 ```
 
-其中验收标准会尽量写成可观察、可测试的用户动作和系统结果，而不是“体验良好”“性能优秀”这类模糊描述。
+也可以这样用：
 
-## 工作方式
+```text
+使用 vibe-coding-prd，把下面的需求整理成给 Claude Code 的开发 PRD：
 
-`prd-writer` 会按以下流程整理需求：
+我想做一个内部知识库问答系统，支持上传文档、检索、问答、引用来源和管理员审核。
+```
 
-1. 判断输入类型：明确需求、原始工程 PRD、竞品分析或不清晰想法。
-2. 澄清必要信息：目标用户、使用场景、痛点、产品形态、输入输出和硬性约束。
-3. 形成需求定义，并让用户确认。
-4. 拆分功能模块，标注 P0 / P1 / P2 优先级。
-5. 推荐技术栈，并说明推荐理由和替代方案。
-6. 输出低保真框架版原型图。
-7. 编写详细功能模块设计。
-8. 编写可测试的验收标准。
-9. 输出最终 Markdown PRD。
+如果输入是飞书/ Lark 文档链接，skill 会要求先读取文档内容，再判断输入类型并提取需求。若文档无法读取，需要粘贴正文或开放访问权限。
 
-这个 Skill 会在关键节点主动请用户确认，尤其是需求澄清、功能优先级、技术栈、核心原型图和重要取舍。
+### 推荐输入
+
+为了生成质量更高，建议至少提供：
+
+- 产品或功能名称。
+- 目标用户。
+- 使用场景。
+- 要解决的痛点。
+- 期望产品形态，例如 Web 应用、移动端、脚本、插件、后台系统、AI Agent。
+- 已有 PRD、飞书文档、会议纪要、竞品分析或功能清单。
+
+### 输出内容
+
+最终会输出一份 Markdown PRD，通常包含：
+
+- 需求定义。
+- 功能范围与优先级。
+- 技术栈建议。
+- 核心界面原型。
+- 明细功能设计。
+- AI Agent 设计，如果适用。
+- 数据与权限。
+- 验收标准。
+- 不做范围。
+- 给 Claude Code / Codex 的实现备注。
 
 ## 安装方式
 
-### 方式一：克隆到 Codex Skills 目录
+### 方式一：复制到本地 Codex skills 目录
+
+克隆仓库：
 
 ```bash
-mkdir -p ~/.codex/skills
-git clone https://github.com/juniliu0314-spec/prd-writer.git ~/.codex/skills/prd-writer
+git clone https://github.com/Jachinx-ai/vibecoding-prd-writter.git
 ```
 
-重启 Codex 后，Skill 会出现在可用 Skill 列表中。
-
-### 方式二：更新已有安装
-
-如果你已经安装过：
+复制到 Codex skills 目录：
 
 ```bash
-cd ~/.codex/skills/prd-writer
+mkdir -p ~/.codex/skills/vibe-coding-prd
+cp -R vibecoding-prd-writter/* ~/.codex/skills/vibe-coding-prd/
+```
+
+安装后目录结构应类似：
+
+```text
+~/.codex/skills/vibe-coding-prd/
+  SKILL.md
+  agents/
+    openai.yaml
+```
+
+重启或刷新 Codex 后，即可通过 `vibe-coding-prd` 调用。
+
+### 方式二：直接软链接本地仓库
+
+如果你希望后续 `git pull` 后自动更新 skill，可以使用软链接：
+
+```bash
+git clone https://github.com/Jachinx-ai/vibecoding-prd-writter.git ~/skills/vibecoding-prd-writter
+mkdir -p ~/.codex/skills
+ln -s ~/skills/vibecoding-prd-writter ~/.codex/skills/vibe-coding-prd
+```
+
+### 更新
+
+进入本地仓库后拉取最新版本：
+
+```bash
+cd ~/skills/vibecoding-prd-writter
 git pull
 ```
 
-然后重启 Codex。
-
-### 方式三：手动安装
-
-也可以直接下载这个仓库，将整个文件夹放到：
-
-```text
-~/.codex/skills/prd-writer
-```
-
-目录中需要至少包含：
-
-```text
-SKILL.md
-README.md
-```
-
-## 使用示例
-
-在 Codex 中可以这样使用：
-
-```text
-[$prd-writer] 帮我把这个想法整理成给 Codex 开发用的 PRD：
-我想做一个给小红书博主用的选题管理工具，可以收集灵感、打标签、生成发布计划。
-```
-
-也可以给它更复杂的材料：
-
-```text
-[$prd-writer] 下面是我的竞品分析和会议记录，请整理成一个可开发的 MVP PRD。
-```
-
-或者：
-
-```text
-[$prd-writer] 把这份原始 PRD 改成适合编码 Agent 执行的版本，删掉商业背景，保留页面、功能、数据和验收标准。
-```
-
-## 适合配合编码 Agent 的原因
-
-普通 PRD 经常包含大量背景、目标、市场判断和组织语境，但编码 Agent 最需要的是明确的实现边界：
-
-- 目标用户是谁
-- 用户要完成什么任务
-- MVP 必须包含哪些功能
-- 哪些功能暂时不做
-- 页面和流程如何组织
-- 数据输入、输出和状态是什么
-- 接口、工具、模型或数据库如何协作
-- 什么结果算开发完成
-
-`prd-writer` 会把这些信息放在优先位置，让后续开发更容易直接开始。
+如果你使用复制安装方式，更新后需要重新复制文件到 `~/.codex/skills/vibe-coding-prd/`。
 
 ## 注意事项
 
-- 如果需求缺失关键上下文，Skill 会先提问，不会直接脑补完整产品。
-- 如果某个假设会影响功能范围、UX、数据、流程或技术方向，Skill 会要求确认。
-- 最终 PRD 追求精简可执行，不追求商业汇报式完整性。
-- 技术栈建议会优先考虑项目已有技术、开发速度、部署难度和维护成本。
+- 默认输出中文 PRD，除非用户明确要求其他语言。
+- 如果用户、场景、痛点或产品形态不明确，skill 会先追问再生成。
+- 如果输入包含飞书/ Lark 链接，需要当前环境具备读取该文档的权限。
+- 生成的 PRD 偏“实现说明”，不是市场/商业方案。
+- 仓库名目前为 `vibecoding-prd-writter`，其中 `writter` 保留了原始命名。
 
-## 仓库结构
-
-```text
-prd-writer/
-├── README.md
-└── SKILL.md
-```
-
-## License
-
-暂未指定许可证。你可以根据自己的开源策略补充 `LICENSE` 文件。
